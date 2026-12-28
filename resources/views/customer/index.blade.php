@@ -73,7 +73,7 @@
                                         </svg>
                                         Edit
                                     </a>
-                                    <form action="/customer/delete/{{$customer->id}}" method="POST" class="inline-flex">
+                                    <form action="/customer/delete/{{$customer->id}}" method="POST" class="inline-flex" onsubmit="return confirm('Are you sure you want to delete this customer?')">
                                         @csrf
                                         @method('DELETE')
                                         <input type="hidden" name="id" value="{{ $customer->id }}">

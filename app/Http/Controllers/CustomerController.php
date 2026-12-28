@@ -40,7 +40,9 @@ class CustomerController extends Controller
 
         Customer::create($validated);
 
-        return redirect('/customer');
+        return redirect()
+            ->route('customer.index')
+            ->with('success', 'Customer created successfuly!');
     }
 
     public function update(Request $request, int $id): RedirectResponse
@@ -52,19 +54,36 @@ class CustomerController extends Controller
         ]);
 
         $customer = Customer::findOrFail($id);
+        if (! $customer) {
+            return redirect()
+                ->route('customer.index')
+                ->with('error', sprintf('Customer with id: %d, not found', $id));
+        }
+
         $customer->update([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'status' => $validated['status'],
         ]);
 
-        return redirect('/customer');
+        return redirect()
+            ->route('customer.index')
+            ->with('success', 'Customer updated successfuly!');
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        Customer::destroy($id);
+        $customer = Customer::findOrFail($id);
+        if (! $customer) {
+            return redirect()
+                ->route('customer.index')
+                ->with('error', sprintf('Customer with id: %d, not found', $id));
+        }
 
-        return redirect('/customer');
+        $customer->delete();
+
+        return redirect()
+            ->route('customer.index')
+            ->with('destroy', sprintf('Customer with id: %d, deleted successfuly', $id));
     }
 }
