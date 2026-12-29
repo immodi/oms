@@ -53,7 +53,7 @@ class CustomerController extends Controller
             'status' => ['required', Rule::enum(CustomerStatus::class)],
         ]);
 
-        $customer = Customer::findOrFail($id);
+        $customer = Customer::find($id);
         if (! $customer) {
             return redirect()
                 ->route('customer.index')
@@ -73,7 +73,7 @@ class CustomerController extends Controller
 
     public function destroy(int $id): RedirectResponse
     {
-        $customer = Customer::findOrFail($id);
+        $customer = Customer::find($id);
         if (! $customer) {
             return redirect()
                 ->route('customer.index')

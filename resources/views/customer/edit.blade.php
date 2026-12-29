@@ -17,7 +17,7 @@
 
             <form action="/customer/edit/{{$customer->id}}" method="POST" class="mt-6 space-y-5">
                 @csrf
-                @method('PATCH')
+                @method('PUT')
 
                 <div>
                     <label for="name" class="block text-sm font-medium text-slate-700">Name</label>

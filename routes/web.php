@@ -11,7 +11,7 @@ Route::prefix('customer')->name('customer.')->group(function () {
         Route::get('/edit/{id}', 'edit')->name('edit');
 
         Route::post('/create', 'store');
-        Route::patch('/edit/{id}', 'update');
+        Route::put('/edit/{id}', 'update');
         Route::delete('/delete/{id}', 'destroy');
     });
 });
