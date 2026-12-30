@@ -23,9 +23,14 @@ class CustomerController extends Controller
         return view('customer.create', ['statuses' => CustomerStatus::cases()]);
     }
 
-    public function edit(int $id): View
+    public function edit(int $id): RedirectResponse|View
     {
         $customer = Customer::find($id);
+        if (! $customer) {
+            return redirect()
+                ->route('customer.index')
+                ->with('error', sprintf('Customer with id: %d, not found', $id));
+        }
 
         return view('customer.edit', ['statuses' => CustomerStatus::cases(), 'customer' => $customer]);
     }

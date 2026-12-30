@@ -43,6 +43,14 @@ class CustomerControllerTest extends TestCase
         $response->assertSee($customer->email);
     }
 
+    public function test_editing_missing_customer_redirects_with_error(): void
+    {
+        $response = $this->get('/customer/edit/999');
+
+        $response->assertRedirect(route('customer.index'));
+        $response->assertSessionHas('error', 'Customer with id: 999, not found');
+    }
+
     public function test_customer_created_successfuly(): void
     {
         $response = $this->post('/customer/create', [
