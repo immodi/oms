@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use App\Enums\CustomerStatus;
+use App\Interfaces\Arrayable;
 use Database\Factories\CustomerFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Override;
 
 #[UseFactory(CustomerFactory::class)]
-class Customer extends Model
+class Customer extends Model implements Arrayable
 {
     use HasFactory;
 
@@ -20,5 +22,11 @@ class Customer extends Model
         return [
             'status' => CustomerStatus::class,
         ];
+    }
+
+    #[Override]
+    public static function fromArray(array $data): static
+    {
+        return new static($data);
     }
 }

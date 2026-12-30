@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Enums\CustomerStatus;
 use App\Models\Customer;
+use App\Support\RequestValidator;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
 {
+    public function __construct(private RequestValidator $validator) {}
+
     public function index(): View
     {
         $customers = Customer::all();
@@ -35,28 +38,20 @@ class CustomerController extends Controller
         return view('customer.edit', ['statuses' => CustomerStatus::cases(), 'customer' => $customer]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'max:255'],
-            'email' => ['required', 'email'],
-            'status' => ['required', Rule::enum(CustomerStatus::class)],
-        ]);
+        $customer = $this->validator->validate(Customer::class, $this->rules());
 
-        Customer::create($validated);
+        $customer->save();
 
         return redirect()
             ->route('customer.index')
             ->with('success', 'Customer created successfuly!');
     }
 
-    public function update(Request $request, int $id): RedirectResponse
+    public function update(int $id): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'max:255'],
-            'email' => ['required', 'email'],
-            'status' => ['required', Rule::enum(CustomerStatus::class)],
-        ]);
+        $validated = $this->validator->validate(Customer::class, $this->rules());
 
         $customer = Customer::find($id);
         if (! $customer) {
@@ -66,9 +61,9 @@ class CustomerController extends Controller
         }
 
         $customer->update([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'status' => $validated['status'],
+            'name' => $validated->name,
+            'email' => $validated->email,
+            'status' => $validated->status,
         ]);
 
         return redirect()
@@ -90,5 +85,17 @@ class CustomerController extends Controller
         return redirect()
             ->route('customer.index')
             ->with('destroy', sprintf('Customer with id: %d, deleted successfuly', $id));
+    }
+
+    /**
+     * @return array<string, array<int, string|Enum>>
+     */
+    private function rules(): array
+    {
+        return [
+            'name' => ['required', 'max:255'],
+            'email' => ['required', 'email'],
+            'status' => ['required', Rule::enum(CustomerStatus::class)],
+        ];
     }
 }
